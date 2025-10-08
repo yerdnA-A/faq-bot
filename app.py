@@ -1,19 +1,29 @@
-import os
-from twilio.rest import Client
-from dotenv import load_dotenv
+from flask import Flask, request
+from twilio.twiml.messaging_response import MessagingResponse
+import json
 
-load_dotenv()
+app = Flask(__name__)
 
-account_sid = os.getenv("SID")
-auth_token = os.getenv("TOKEN")
+# Carregar perguntas e respostas
+with open("faqs.json", "r", encoding="utf-8") as f:
+    faqs = json.load(f)
 
+@app.route("/bot", methods=["POST"])
+def bot():
+    incoming_msg = request.values.get("Body", "").strip().lower()
+    response = MessagingResponse()
+    msg = response.message()
 
-client = Client(account_sid, auth_token)
+    if incoming_msg in faqs:
+        msg.body(faqs[incoming_msg])
+    else:
+        msg.body("Desculpe, não entendi 🤔. Tente perguntar de outra forma ou envie 'oi' para ver as opções.")
+    
+    return str(response)
 
-message = client.messages.create(
-    body="Teste ENV",
-    from_='whatsapp:+14155238886',
-    to='whatsapp:+5519993241774'
-)
+@app.route("/")
+def home():
+    return "FAQ Bot ativo ✅"
 
-print("Mensagem enviada, SID:", message.sid)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
