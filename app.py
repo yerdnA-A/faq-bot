@@ -1,6 +1,6 @@
 from flask import Flask, request
 from twilio.twiml.messaging_response import MessagingResponse
-from faqs import faqs
+from respostas import faqs
 
 app = Flask(__name__)
 
