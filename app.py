@@ -1,12 +1,10 @@
 from flask import Flask, request
 from twilio.twiml.messaging_response import MessagingResponse
-import json
+from faqs import faqs
 
 app = Flask(__name__)
 
 # Carregar perguntas e respostas
-with open("faqs.json", "r", encoding="utf-8") as f:
-    faqs = json.load(f)
 
 @app.route("/bot", methods=["POST"])
 def bot():
